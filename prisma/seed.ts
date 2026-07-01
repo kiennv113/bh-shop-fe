@@ -1,0 +1,111 @@
+import { PrismaClient } from "@prisma/client";
+
+const prisma = new PrismaClient();
+
+const seedProducts = [
+  {
+    slug: "giuong-may-1m8",
+    name: "Giường Mây 1m8",
+    price: "8.900.000đ",
+    note: "Gỗ cao su, hộc kéo hai bên",
+    image: "https://picsum.photos/seed/giuong-may-1m8-go-cao-su/800/700",
+    category: "Giường ngủ",
+    description:
+      "Mẫu giường dành cho phòng ngủ cần cảm giác nhẹ, sạch và có thêm chỗ cất chăn ga bên dưới.",
+    details: [
+      "Phù hợp nệm 1m8 x 2m",
+      "Hai hộc kéo âm giúp phòng ngủ gọn hơn",
+      "Đầu giường bo mềm, dễ tựa lưng đọc sách",
+      "Có thể đổi màu gỗ theo bảng mẫu tại cửa hàng",
+    ],
+    dimensions: "Dài 205cm, rộng 188cm, cao đầu giường 92cm",
+    material: "Gỗ cao su ghép thanh, phủ sơn gốc nước",
+    care: "Lau bằng khăn ẩm mềm, tránh đặt sát nguồn nhiệt cao",
+  },
+  {
+    slug: "tu-lua-nep-nha",
+    name: "Tủ Lùa Nếp Nhà",
+    price: "12.400.000đ",
+    note: "Thiết kế kịch trần, bảo hành 3 năm",
+    image: "https://picsum.photos/seed/tu-lua-nep-nha-can-ho/800/700",
+    category: "Tủ quần áo",
+    description:
+      "Tủ cánh lùa tiết kiệm lối đi, chia khoang theo thói quen treo đồ và xếp đồ của gia đình.",
+    details: [
+      "Cánh lùa êm, hợp phòng ngủ có lối đi hẹp",
+      "Khoang treo dài cho váy, áo khoác và chăn mỏng",
+      "Ngăn kéo phụ kiện có ray giảm chấn",
+      "Nhận đo thực tế để làm gần kịch trần",
+    ],
+    dimensions: "Rộng 220cm, sâu 60cm, cao tùy trần nhà",
+    material: "Gỗ công nghiệp chống ẩm, bề mặt laminate mờ",
+    care: "Giữ ray sạch bụi, lau khô ngay khi bề mặt bị ướt",
+  },
+  {
+    slug: "bo-ban-an-an-vui",
+    name: "Bộ bàn ăn An Vui",
+    price: "6.700.000đ",
+    note: "Bàn 1m4 cùng 4 ghế bọc vải",
+    image: "https://picsum.photos/seed/bo-ban-an-an-vui/800/700",
+    category: "Bàn ghế ăn",
+    description:
+      "Bộ bàn ăn bốn ghế cho căn hộ trẻ, mặt bàn dễ lau và dáng ghế ôm lưng khi ngồi lâu.",
+    details: [
+      "Mặt bàn đủ cho 4 người dùng hằng ngày",
+      "Ghế bọc vải trung tính, dễ phối với bếp sáng",
+      "Chân bàn vát nhẹ để giảm va chạm khi đi lại",
+      "Có thể đặt thêm 2 ghế cùng mẫu khi cần",
+    ],
+    dimensions: "Bàn dài 140cm, rộng 80cm, cao 75cm",
+    material: "Mặt gỗ phủ veneer, chân gỗ cao su, ghế bọc vải",
+    care: "Dùng lót ly cho đồ nóng, hút bụi phần ghế vải mỗi tuần",
+  },
+  {
+    slug: "ghe-thu-gian-lung-mem",
+    name: "Ghế thư giãn Lưng Mềm",
+    price: "3.200.000đ",
+    note: "Khung gỗ tần bì, vải chống bám bụi",
+    image: "https://picsum.photos/seed/ghe-thu-gian-lung-mem/800/700",
+    category: "Ghế thư giãn",
+    description:
+      "Ghế đơn cho góc đọc sách, ban công kín hoặc phòng ngủ, có lưng ngả nhẹ và tay vịn vừa tầm.",
+    details: [
+      "Lưng ghế ngả vừa phải để nghỉ ngơi sau giờ làm",
+      "Nệm rời dễ vệ sinh và thay vỏ",
+      "Khung gỗ tần bì chắc, vân sáng tự nhiên",
+      "Kích thước gọn cho căn hộ nhỏ",
+    ],
+    dimensions: "Rộng 72cm, sâu 78cm, cao 82cm",
+    material: "Gỗ tần bì, nệm mousse đàn hồi, vải chống bám bụi",
+    care: "Hút bụi vải định kỳ, xoay nệm ngồi để giữ form đều",
+  },
+];
+
+async function main() {
+  const count = await prisma.product.count();
+
+  if (count > 0) {
+    console.log(`Database already has ${count} products. Skipping seed.`);
+    return;
+  }
+
+  for (const product of seedProducts) {
+    await prisma.product.create({
+      data: {
+        ...product,
+        details: JSON.stringify(product.details),
+      },
+    });
+  }
+
+  console.log(`Seeded ${seedProducts.length} products.`);
+}
+
+main()
+  .catch((error) => {
+    console.error(error);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

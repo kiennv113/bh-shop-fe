@@ -1,0 +1,29 @@
+import Link from "next/link";
+
+import AdminPanel from "./AdminPanel";
+
+export const metadata = {
+  title: "Admin | Mộc Nhà",
+  description: "Quản lý sản phẩm nội thất gỗ",
+};
+
+export default function AdminPage() {
+  return (
+    <main className="min-h-[100dvh] bg-[#f4f7f2] text-[#17231d] dark:bg-[#101713] dark:text-[#edf4ed]">
+      <header className="border-b border-[#17231d]/10 bg-[#f4f7f2]/90 dark:border-white/10 dark:bg-[#101713]/88">
+        <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <Link href="/" className="text-lg font-semibold tracking-tight">
+            Mộc Nhà Admin
+          </Link>
+          <Link
+            href="/"
+            className="rounded-full border border-[#17231d]/14 px-5 py-2.5 text-sm font-semibold transition hover:bg-white dark:border-white/16 dark:hover:bg-white/10"
+          >
+            Về trang chủ
+          </Link>
+        </nav>
+      </header>
+      <AdminPanel />
+    </main>
+  );
+}
