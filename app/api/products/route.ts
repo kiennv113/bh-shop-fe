@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { verifyAdmin } from "@/lib/auth/admin";
 import { createProduct, getAllProducts } from "@/lib/products";
-import type { ProductInput } from "@/lib/types/product";
+import { normalizeImages, type ProductInput } from "@/lib/types/product";
 
 export async function GET() {
   try {
@@ -21,9 +21,14 @@ export async function POST(request: NextRequest) {
   try {
     const body = (await request.json()) as ProductInput;
 
-    if (!body.name?.trim() || !body.price?.trim() || !body.image?.trim()) {
+    if (
+      !body.name?.trim() ||
+      !body.price?.trim() ||
+      !Array.isArray(body.images) ||
+      normalizeImages(body.images).length === 0
+    ) {
       return NextResponse.json(
-        { error: "Tên, giá và ảnh sản phẩm là bắt buộc." },
+        { error: "Tên, giá và ít nhất một ảnh sản phẩm là bắt buộc." },
         { status: 400 },
       );
     }

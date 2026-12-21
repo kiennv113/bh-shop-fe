@@ -5,6 +5,7 @@ export type Product = {
   price: string;
   note: string;
   image: string;
+  images: string[];
   category: string;
   description: string;
   details: string[];
@@ -20,7 +21,7 @@ export type ProductInput = {
   slug?: string;
   price: string;
   note: string;
-  image: string;
+  images: string[];
   category: string;
   description: string;
   details: string[];
@@ -46,6 +47,7 @@ export function formatProduct(product: {
   price: string;
   note: string;
   image: string;
+  images: string[];
   category: string;
   description: string;
   details: string;
@@ -66,12 +68,25 @@ export function formatProduct(product: {
     details = [];
   }
 
+  const images =
+    product.images.length > 0
+      ? product.images
+      : product.image
+        ? [product.image]
+        : [];
+
   return {
     ...product,
+    image: images[0] ?? "",
+    images,
     details,
   };
 }
 
 export function serializeDetails(details: string[]) {
   return JSON.stringify(details.map((item) => item.trim()).filter(Boolean));
+}
+
+export function normalizeImages(images: string[]) {
+  return images.map((item) => item.trim()).filter(Boolean);
 }

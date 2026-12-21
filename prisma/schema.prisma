@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -14,6 +14,7 @@ model Product {
   price       String
   note        String
   image       String
+  images      String[] @default([])
   category    String
   description String
   details     String

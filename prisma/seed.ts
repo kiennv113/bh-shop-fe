@@ -8,7 +8,8 @@ const seedProducts = [
     name: "Giường Mây 1m8",
     price: "8.900.000đ",
     note: "Gỗ cao su, hộc kéo hai bên",
-    image: "https://picsum.photos/seed/giuong-may-1m8-go-cao-su/800/700",
+    image: "/images/san-pham-giuong-may.jpg",
+    images: ["/images/san-pham-giuong-may.jpg", "/images/hero-phong-ngu.jpg"],
     category: "Giường ngủ",
     description:
       "Mẫu giường dành cho phòng ngủ cần cảm giác nhẹ, sạch và có thêm chỗ cất chăn ga bên dưới.",
@@ -27,7 +28,8 @@ const seedProducts = [
     name: "Tủ Lùa Nếp Nhà",
     price: "12.400.000đ",
     note: "Thiết kế kịch trần, bảo hành 3 năm",
-    image: "https://picsum.photos/seed/tu-lua-nep-nha-can-ho/800/700",
+    image: "/images/san-pham-tu-lua.jpg",
+    images: ["/images/san-pham-tu-lua.jpg", "/images/danh-muc-tu.jpg"],
     category: "Tủ quần áo",
     description:
       "Tủ cánh lùa tiết kiệm lối đi, chia khoang theo thói quen treo đồ và xếp đồ của gia đình.",
@@ -46,7 +48,8 @@ const seedProducts = [
     name: "Bộ bàn ăn An Vui",
     price: "6.700.000đ",
     note: "Bàn 1m4 cùng 4 ghế bọc vải",
-    image: "https://picsum.photos/seed/bo-ban-an-an-vui/800/700",
+    image: "/images/san-pham-ban-an.jpg",
+    images: ["/images/san-pham-ban-an.jpg", "/images/danh-muc-ban-an.jpg"],
     category: "Bàn ghế ăn",
     description:
       "Bộ bàn ăn bốn ghế cho căn hộ trẻ, mặt bàn dễ lau và dáng ghế ôm lưng khi ngồi lâu.",
@@ -65,7 +68,8 @@ const seedProducts = [
     name: "Ghế thư giãn Lưng Mềm",
     price: "3.200.000đ",
     note: "Khung gỗ tần bì, vải chống bám bụi",
-    image: "https://picsum.photos/seed/ghe-thu-gian-lung-mem/800/700",
+    image: "/images/san-pham-ghe-thu-gian.jpg",
+    images: ["/images/san-pham-ghe-thu-gian.jpg", "/images/khong-gian-can-ho.jpg"],
     category: "Ghế thư giãn",
     description:
       "Ghế đơn cho góc đọc sách, ban công kín hoặc phòng ngủ, có lưng ngả nhẹ và tay vịn vừa tầm.",

@@ -1,6 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
-
+import { put } from "@vercel/blob";
 import { NextRequest, NextResponse } from "next/server";
 
 import { verifyAdmin } from "@/lib/auth/admin";
@@ -37,14 +35,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Ảnh không được lớn hơn 5MB." }, { status: 400 });
     }
 
-    const uploadDir = path.join(process.cwd(), "public", "uploads", "products");
-    await mkdir(uploadDir, { recursive: true });
+    const fileName = `products/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${extension}`;
+    const blob = await put(fileName, file, {
+      access: "public",
+      contentType: file.type,
+    });
 
-    const fileName = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${extension}`;
-    const buffer = Buffer.from(await file.arrayBuffer());
-    await writeFile(path.join(uploadDir, fileName), buffer);
-
-    return NextResponse.json({ url: `/uploads/products/${fileName}` });
+    return NextResponse.json({ url: blob.url });
   } catch (error) {
     console.error("POST /api/upload failed:", error);
     return NextResponse.json({ error: "Không thể tải ảnh lên." }, { status: 500 });

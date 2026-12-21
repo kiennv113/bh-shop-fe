@@ -1,0 +1,7 @@
+key
+key.pub
+prisma/dev.db
+prisma/dev.db-journal
+.env
+.env.*
+!.env.example

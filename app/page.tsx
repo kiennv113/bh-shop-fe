@@ -9,22 +9,22 @@ const categories = [
   {
     name: "Giường ngủ",
     description: "Khung chắc, vải êm và ngăn kéo gọn cho phòng ngủ nhỏ.",
-    image: "https://picsum.photos/seed/noi-that-giuong-ngu-go-sang/900/1100",
+    image: "/images/danh-muc-giuong.jpg",
   },
   {
     name: "Tủ quần áo",
     description: "Tủ cánh lùa, tủ module và giải pháp lưu trữ theo thói quen.",
-    image: "https://picsum.photos/seed/noi-that-tu-quan-ao-hien-dai/900/700",
+    image: "/images/danh-muc-tu.jpg",
   },
   {
     name: "Bàn ghế ăn",
     description: "Mặt bàn dễ lau, ghế ôm lưng và kích thước hợp căn hộ Việt.",
-    image: "https://picsum.photos/seed/noi-that-ban-ghe-an-gia-dinh/900/700",
+    image: "/images/danh-muc-ban-an.jpg",
   },
   {
     name: "Sofa phòng khách",
     description: "Chất liệu thân thiện, nệm đàn hồi và màu dễ phối với nhà mới.",
-    image: "https://picsum.photos/seed/noi-that-sofa-phong-khach-am-ap/900/1100",
+    image: "/images/danh-muc-sofa.jpg",
   },
 ];
 
@@ -44,8 +44,8 @@ export default async function Home() {
     <main className="min-h-[100dvh] bg-[#f4f7f2] text-[#17231d] dark:bg-[#101713] dark:text-[#edf4ed]">
       <header className="sticky top-0 z-20 border-b border-[#17231d]/10 bg-[#f4f7f2]/90 backdrop-blur-xl dark:border-white/10 dark:bg-[#101713]/88">
         <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <a href="#top" className="text-lg font-semibold tracking-tight" aria-label="Về đầu trang Mộc Nhà">
-            Mộc Nhà
+          <a href="#top" className="text-lg font-semibold tracking-tight" aria-label="Về đầu trang Nội thất Bích Hường">
+            Nội thất Bích Hường
           </a>
           <div className="hidden items-center gap-7 text-sm font-medium text-[#44534a] dark:text-[#c1cec2] md:flex">
             <a className="transition hover:text-[#17231d] dark:hover:text-white" href="#danh-muc">
@@ -79,7 +79,7 @@ export default async function Home() {
             Chọn giường, tủ, bàn ghế thật vừa nhà.
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-8 text-[#526158] dark:text-[#bdc9bf]">
-            Mộc Nhà giúp bạn mua nội thất đẹp, bền và dễ phối với căn hộ Việt.
+            Nội thất Bích Hường giúp bạn mua nội thất đẹp, bền và dễ phối với căn hộ Việt.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <a
@@ -100,7 +100,7 @@ export default async function Home() {
         <div className="relative grid grid-cols-[0.8fr_1fr] items-end gap-4 lg:gap-5">
           <div className="relative mb-10 overflow-hidden rounded-[28px] bg-[#dfe8de] shadow-[0_24px_70px_rgba(23,35,29,0.12)] dark:bg-[#1b251f]">
             <Image
-              src="https://picsum.photos/seed/phong-ngu-noi-that-than-thien/760/980"
+              src="/images/hero-phong-ngu.jpg"
               alt="Phòng ngủ sáng với giường gỗ và chăn vải mềm"
               width={760}
               height={980}
@@ -110,7 +110,7 @@ export default async function Home() {
           </div>
           <div className="relative overflow-hidden rounded-[28px] bg-[#dfe8de] shadow-[0_24px_70px_rgba(23,35,29,0.14)] dark:bg-[#1b251f]">
             <Image
-              src="https://picsum.photos/seed/phong-khach-ban-ghe-tu-go/880/1120"
+              src="/images/hero-phong-khach.jpg"
               alt="Phòng khách có sofa, bàn gỗ và tủ thấp hiện đại"
               width={880}
               height={1120}
@@ -229,19 +229,19 @@ export default async function Home() {
           <div className="p-8 sm:p-10 lg:p-14">
             <h2 className="max-w-xl text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">Một góc nhà gọn hơn bắt đầu từ món đồ vừa vặn.</h2>
             <p className="mt-5 max-w-lg text-lg leading-8 text-white/72">
-              Gửi số đo phòng và phong cách bạn thích. Mộc Nhà sẽ gợi ý combo nội thất phù hợp ngân sách.
+              Gửi số đo phòng và phong cách bạn thích. Nội thất Bích Hường sẽ gợi ý combo nội thất phù hợp ngân sách.
             </p>
             <a
               id="lien-he"
               href="tel:0901234567"
               className="mt-8 inline-flex h-12 items-center justify-center rounded-full bg-[#83c89f] px-6 text-sm font-semibold text-[#101713] transition hover:bg-[#9edbb6] active:translate-y-px"
             >
-              Gọi 0901 234 567
+              Gọi 0976992806
             </a>
           </div>
           <div className="relative min-h-80">
             <Image
-              src="https://picsum.photos/seed/noi-that-nha-gon-dep-than-thien/1000/850"
+              src="/images/khong-gian-can-ho.jpg"
               alt="Không gian căn hộ gọn gàng với bàn ghế và tủ gỗ"
               width={1000}
               height={850}
@@ -253,7 +253,7 @@ export default async function Home() {
 
       <footer className="border-t border-[#17231d]/10 px-4 py-8 text-sm text-[#526158] dark:border-white/10 dark:text-[#bdc9bf] sm:px-6 lg:px-8">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-semibold text-[#17231d] dark:text-white">Mộc Nhà</p>
+          <p className="font-semibold text-[#17231d] dark:text-white">nội thất Bích Hường</p>
           <p>Nội thất giường, tủ, bàn ghế cho căn hộ và nhà phố.</p>
         </div>
       </footer>

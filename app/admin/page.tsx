@@ -3,7 +3,7 @@ import Link from "next/link";
 import AdminPanel from "./AdminPanel";
 
 export const metadata = {
-  title: "Admin | Mộc Nhà",
+  title: "Admin | nội thất Bích Hường",
   description: "Quản lý sản phẩm nội thất gỗ",
 };
 
@@ -13,7 +13,7 @@ export default function AdminPage() {
       <header className="border-b border-[#17231d]/10 bg-[#f4f7f2]/90 dark:border-white/10 dark:bg-[#101713]/88">
         <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link href="/" className="text-lg font-semibold tracking-tight">
-            Mộc Nhà Admin
+            Nội thất Bích Hường Admin
           </Link>
           <Link
             href="/"

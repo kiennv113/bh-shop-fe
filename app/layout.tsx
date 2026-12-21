@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Mộc Nhà | Nội thất giường tủ bàn ghế",
+  title: "Nội thất Bích Hường | Nội thất giường tủ bàn ghế",
   description:
     "Trang bán nội thất thân thiện với giường, tủ, bàn ghế và tư vấn chọn đồ theo không gian sống.",
 };

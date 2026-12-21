@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { formatProduct, serializeDetails, slugify, type Product, type ProductInput } from "@/lib/types/product";
+import { formatProduct, normalizeImages, serializeDetails, slugify, type Product, type ProductInput } from "@/lib/types/product";
 
 export async function getAllProducts(): Promise<Product[]> {
   const products = await prisma.product.findMany({
@@ -46,6 +46,7 @@ async function resolveUniqueSlug(name: string, slug?: string, excludeId?: string
 
 export async function createProduct(input: ProductInput): Promise<Product> {
   const slug = await resolveUniqueSlug(input.name, input.slug);
+  const images = normalizeImages(input.images);
 
   const product = await prisma.product.create({
     data: {
@@ -53,7 +54,8 @@ export async function createProduct(input: ProductInput): Promise<Product> {
       name: input.name.trim(),
       price: input.price.trim(),
       note: input.note.trim(),
-      image: input.image.trim(),
+      image: images[0] ?? "",
+      images,
       category: input.category.trim(),
       description: input.description.trim(),
       details: serializeDetails(input.details),
@@ -68,6 +70,7 @@ export async function createProduct(input: ProductInput): Promise<Product> {
 
 export async function updateProduct(id: string, input: ProductInput): Promise<Product> {
   const slug = await resolveUniqueSlug(input.name, input.slug, id);
+  const images = normalizeImages(input.images);
 
   const product = await prisma.product.update({
     where: { id },
@@ -76,7 +79,8 @@ export async function updateProduct(id: string, input: ProductInput): Promise<Pr
       name: input.name.trim(),
       price: input.price.trim(),
       note: input.note.trim(),
-      image: input.image.trim(),
+      image: images[0] ?? "",
+      images,
       category: input.category.trim(),
       description: input.description.trim(),
       details: serializeDetails(input.details),

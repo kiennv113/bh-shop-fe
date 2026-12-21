@@ -13,7 +13,7 @@ const emptyForm: ProductInput = {
   slug: "",
   price: "",
   note: "",
-  image: "",
+  images: [""],
   category: CATEGORIES[0],
   description: "",
   details: [""],
@@ -112,7 +112,7 @@ export default function AdminPanel({ initialPassword = "" }: AdminPanelProps) {
       slug: product.slug,
       price: product.price,
       note: product.note,
-      image: product.image,
+      images: product.images.length > 0 ? [...product.images] : [""],
       category: product.category,
       description: product.description,
       details: product.details.length > 0 ? product.details : [""],
@@ -148,31 +148,77 @@ export default function AdminPanel({ initialPassword = "" }: AdminPanelProps) {
     }));
   }
 
+  function updateImage(index: number, value: string) {
+    setForm((current) => {
+      const images = [...current.images];
+      images[index] = value;
+      return { ...current, images };
+    });
+  }
+
+  function addImageField() {
+    setForm((current) => ({ ...current, images: [...current.images, ""] }));
+  }
+
+  function removeImage(index: number) {
+    setForm((current) => {
+      const images = current.images.filter((_, itemIndex) => itemIndex !== index);
+      return { ...current, images: images.length > 0 ? images : [""] };
+    });
+  }
+
+  function moveImage(index: number, target: number) {
+    setForm((current) => {
+      if (target < 0 || target >= current.images.length) return current;
+      const images = [...current.images];
+      const [item] = images.splice(index, 1);
+      images.splice(target, 0, item);
+      return { ...current, images };
+    });
+  }
+
   async function handleUpload(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(event.target.files ?? []);
+    if (files.length === 0) return;
 
     setUploading(true);
     setError("");
 
+    const uploaded: string[] = [];
+    const failures: string[] = [];
+
     try {
-      const formData = new FormData();
-      formData.append("file", file);
+      for (const file of files) {
+        const formData = new FormData();
+        formData.append("file", file);
 
-      const response = await fetch("/api/upload", {
-        method: "POST",
-        headers: { "x-admin-password": password },
-        body: formData,
-      });
+        const response = await fetch("/api/upload", {
+          method: "POST",
+          headers: { "x-admin-password": password },
+          body: formData,
+        });
 
-      const data = await response.json();
+        const data = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.error ?? "Không thể tải ảnh lên.");
+        if (!response.ok) {
+          failures.push(`${file.name}: ${data.error ?? "không thể tải lên"}`);
+          continue;
+        }
+
+        uploaded.push(data.url);
       }
 
-      updateField("image", data.url);
-      setMessage("Đã tải ảnh lên thành công.");
+      if (uploaded.length > 0) {
+        setForm((current) => ({
+          ...current,
+          images: [...current.images.filter((item) => item.trim()), ...uploaded],
+        }));
+        setMessage(`Đã tải lên ${uploaded.length} ảnh thành công.`);
+      }
+
+      if (failures.length > 0) {
+        setError(`Không thể tải ${failures.length} ảnh — ${failures.join("; ")}`);
+      }
     } catch (uploadError) {
       setError(uploadError instanceof Error ? uploadError.message : "Không thể tải ảnh lên.");
     } finally {
@@ -190,8 +236,15 @@ export default function AdminPanel({ initialPassword = "" }: AdminPanelProps) {
     const payload: ProductInput = {
       ...form,
       slug: form.slug?.trim() || slugify(form.name),
+      images: form.images.map((item) => item.trim()).filter(Boolean),
       details: form.details.map((item) => item.trim()).filter(Boolean),
     };
+
+    if (payload.images.length === 0) {
+      setError("Sản phẩm cần ít nhất một ảnh.");
+      setSaving(false);
+      return;
+    }
 
     try {
       const response = await fetch(editingId ? `/api/products/${editingId}` : "/api/products", {
@@ -395,37 +448,101 @@ export default function AdminPanel({ initialPassword = "" }: AdminPanelProps) {
           </div>
 
           <div className="space-y-4">
+            <div>
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-medium">Ảnh sản phẩm *</p>
+                <button
+                  type="button"
+                  onClick={addImageField}
+                  className="text-sm font-semibold text-[#2f6f4e] dark:text-[#83c89f]"
+                >
+                  + Thêm ảnh
+                </button>
+              </div>
+              <p className="mt-1 text-xs text-[#526158] dark:text-[#bdc9bf]">
+                Ảnh đầu tiên là ảnh bìa hiển thị ở trang chủ. Có thể thêm nhiều ảnh cho mỗi sản phẩm.
+              </p>
+              <div className="mt-3 space-y-2">
+                {form.images.map((image, index) => (
+                  <div
+                    key={`image-${index}`}
+                    className="flex gap-2 rounded-2xl border border-[#17231d]/10 bg-[#f8faf5] p-2 dark:border-white/10 dark:bg-[#101713]"
+                  >
+                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[#dfe8de] dark:bg-[#1b251f]">
+                      {image.trim() ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={image.trim()}
+                          alt={`Ảnh sản phẩm ${index + 1}`}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : null}
+                      {index === 0 ? (
+                        <span className="absolute inset-x-0 bottom-0 bg-[#2f6f4e]/90 py-0.5 text-center text-[10px] font-semibold text-white">
+                          Bìa
+                        </span>
+                      ) : null}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <input
+                        value={image}
+                        onChange={(event) => updateImage(index, event.target.value)}
+                        placeholder="https://... hoặc /images/..."
+                        className="w-full rounded-xl border border-[#17231d]/12 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#2f6f4e]/30 dark:border-white/10 dark:bg-[#1b251f]"
+                        required={index === 0}
+                      />
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {index > 0 ? (
+                          <button
+                            type="button"
+                            onClick={() => moveImage(index, 0)}
+                            className="rounded-full border border-[#2f6f4e]/30 px-2.5 py-1 text-xs font-semibold text-[#2f6f4e] dark:border-[#83c89f]/40 dark:text-[#83c89f]"
+                          >
+                            Làm ảnh bìa
+                          </button>
+                        ) : null}
+                        <button
+                          type="button"
+                          onClick={() => moveImage(index, index - 1)}
+                          disabled={index === 0}
+                          aria-label={`Chuyển ảnh ${index + 1} lên trước`}
+                          className="rounded-full border border-[#17231d]/12 px-2.5 py-1 text-xs font-semibold disabled:opacity-40 dark:border-white/10"
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => moveImage(index, index + 1)}
+                          disabled={index === form.images.length - 1}
+                          aria-label={`Chuyển ảnh ${index + 1} xuống sau`}
+                          className="rounded-full border border-[#17231d]/12 px-2.5 py-1 text-xs font-semibold disabled:opacity-40 dark:border-white/10"
+                        >
+                          ↓
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeImage(index)}
+                          className="rounded-full border border-red-200 px-2.5 py-1 text-xs font-semibold text-red-600 dark:border-red-900/50 dark:text-red-300"
+                        >
+                          Xóa
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
             <label className="block text-sm font-medium">
-              Ảnh sản phẩm *
-              <input
-                value={form.image}
-                onChange={(event) => updateField("image", event.target.value)}
-                placeholder="https://... hoặc /uploads/products/..."
-                className="mt-2 w-full rounded-2xl border border-[#17231d]/12 bg-[#f8faf5] px-4 py-3 outline-none focus:ring-2 focus:ring-[#2f6f4e]/30 dark:border-white/10 dark:bg-[#101713]"
-                required
-              />
-            </label>
-            <label className="block text-sm font-medium">
-              Tải ảnh lên
+              Tải ảnh lên (chọn được nhiều ảnh)
               <input
                 type="file"
+                multiple
                 accept="image/jpeg,image/png,image/webp,image/gif"
                 onChange={handleUpload}
                 className="mt-2 block w-full text-sm"
               />
               {uploading ? <span className="mt-2 block text-sm text-[#526158]">Đang tải ảnh...</span> : null}
             </label>
-            {form.image ? (
-              <div className="overflow-hidden rounded-[22px] bg-[#dfe8de] dark:bg-[#101713]">
-                <Image
-                  src={form.image}
-                  alt="Xem trước ảnh sản phẩm"
-                  width={640}
-                  height={480}
-                  className="aspect-[4/3] w-full object-cover"
-                />
-              </div>
-            ) : null}
             <label className="block text-sm font-medium">
               Kích thước
               <input
@@ -529,6 +646,11 @@ export default function AdminPanel({ initialPassword = "" }: AdminPanelProps) {
                     <td className="px-4 py-4">
                       <div className="relative h-16 w-16 overflow-hidden rounded-2xl bg-[#dfe8de] dark:bg-[#101713]">
                         <Image src={product.image} alt={product.name} fill className="object-cover" />
+                        {product.images.length > 1 ? (
+                          <span className="absolute bottom-1 right-1 rounded-full bg-[#17231d]/80 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                            {product.images.length} ảnh
+                          </span>
+                        ) : null}
                       </div>
                     </td>
                     <td className="px-4 py-4">

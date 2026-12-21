@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { verifyAdmin } from "@/lib/auth/admin";
 import { deleteProduct, getProductById, updateProduct } from "@/lib/products";
-import type { ProductInput } from "@/lib/types/product";
+import { normalizeImages, type ProductInput } from "@/lib/types/product";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -32,9 +32,14 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     const { id } = await context.params;
     const body = (await request.json()) as ProductInput;
 
-    if (!body.name?.trim() || !body.price?.trim() || !body.image?.trim()) {
+    if (
+      !body.name?.trim() ||
+      !body.price?.trim() ||
+      !Array.isArray(body.images) ||
+      normalizeImages(body.images).length === 0
+    ) {
       return NextResponse.json(
-        { error: "Tên, giá và ảnh sản phẩm là bắt buộc." },
+        { error: "Tên, giá và ít nhất một ảnh sản phẩm là bắt buộc." },
         { status: 400 },
       );
     }
