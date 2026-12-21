@@ -38,6 +38,29 @@ body {
   color: #101713;
 }
 
+.pill-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #2f6f4e rgba(47, 111, 78, 0.12);
+}
+
+.pill-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.pill-scroll::-webkit-scrollbar-track {
+  background: rgba(47, 111, 78, 0.12);
+  border-radius: 999px;
+}
+
+.pill-scroll::-webkit-scrollbar-thumb {
+  background: #2f6f4e;
+  border-radius: 999px;
+}
+
+.pill-scroll::-webkit-scrollbar-thumb:hover {
+  background: #265b40;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

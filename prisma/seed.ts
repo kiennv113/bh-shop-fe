@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 
 import { hashPassword } from "../lib/auth/password";
+import { slugify } from "../lib/types/product";
 
 const prisma = new PrismaClient();
 
@@ -87,6 +88,57 @@ const seedProducts = [
   },
 ];
 
+const seedCategories = [
+  {
+    name: "Giường ngủ",
+    image: "/images/danh-muc-giuong.jpg",
+    tagline: "Khung chắc, hộc kéo gọn",
+    description: "Khung chắc, vải êm và ngăn kéo gọn cho phòng ngủ nhỏ.",
+  },
+  {
+    name: "Tủ quần áo",
+    image: "/images/danh-muc-tu.jpg",
+    tagline: "Cánh lùa, làm kịch trần",
+    description: "Tủ cánh lùa, tủ module và giải pháp lưu trữ theo thói quen.",
+  },
+  {
+    name: "Bàn ghế ăn",
+    image: "/images/danh-muc-ban-an.jpg",
+    tagline: "Mặt bàn dễ lau",
+    description: "Mặt bàn dễ lau, ghế ôm lưng và kích thước hợp căn hộ Việt.",
+  },
+  {
+    name: "Sofa phòng khách",
+    image: "/images/danh-muc-sofa.jpg",
+    tagline: "Nệm êm, màu dễ phối",
+    description: "Chất liệu thân thiện, nệm đàn hồi và màu dễ phối với nhà mới.",
+  },
+  {
+    name: "Ghế thư giãn",
+    image: "/images/san-pham-ghe-thu-gian.jpg",
+    tagline: "Góc đọc sách, ban công",
+    description: "Ghế đơn lưng ngả cho góc đọc sách, ban công kín và phòng ngủ.",
+  },
+  {
+    name: "Kệ trang trí",
+    image: "/images/danh-muc-ke-trang-tri.jpg",
+    tagline: "Kệ gỗ trưng sách và đồ",
+    description: "Kệ gỗ mở trưng sách, cây nhỏ và đồ sưu tầm theo mảng tường.",
+  },
+  {
+    name: "Bàn làm việc",
+    image: "/images/danh-muc-ban-lam-viec.jpg",
+    tagline: "Gọn cho góc làm việc",
+    description: "Bàn gọn mặt rộng, đi kèm kệ phụ cho góc làm việc tại nhà.",
+  },
+  {
+    name: "Đồ trang trí",
+    image: "/images/danh-muc-do-trang-tri.jpg",
+    tagline: "Bình, khung ảnh, điểm nhấn",
+    description: "Bình gốm, khung ảnh và điểm nhấn nhỏ giúp phòng có chiều sâu.",
+  },
+];
+
 async function seedAdminAccount() {
   const count = await prisma.account.count();
 
@@ -111,8 +163,26 @@ async function seedAdminAccount() {
   console.log('Seeded admin account (username: "admin", password from ADMIN_PASSWORD).');
 }
 
+async function seedCategoryList() {
+  const count = await prisma.category.count();
+
+  if (count > 0) {
+    console.log(`Database already has ${count} categories. Skipping category seed.`);
+    return;
+  }
+
+  for (const [index, category] of seedCategories.entries()) {
+    await prisma.category.create({
+      data: { ...category, slug: slugify(category.name), position: index + 1 },
+    });
+  }
+
+  console.log(`Seeded ${seedCategories.length} categories.`);
+}
+
 async function main() {
   await seedAdminAccount();
+  await seedCategoryList();
 
   const count = await prisma.product.count();
 

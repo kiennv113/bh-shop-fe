@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { slugify, type Product, type ProductInput } from "@/lib/types/product";
+import type { Category } from "@/lib/types/category";
 
-const CATEGORIES = ["Giường ngủ", "Tủ quần áo", "Bàn ghế ăn", "Ghế thư giãn", "Sofa phòng khách"];
+import CategoryManager from "./CategoryManager";
 
 const emptyForm: ProductInput = {
   name: "",
@@ -14,7 +15,7 @@ const emptyForm: ProductInput = {
   price: "",
   note: "",
   images: [""],
-  category: CATEGORIES[0],
+  category: "",
   description: "",
   details: [""],
   dimensions: "",
@@ -35,6 +36,7 @@ export default function AdminPanel({ initialAuthenticated = false, username = ""
   const [loginPassword, setLoginPassword] = useState("");
   const [loginError, setLoginError] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -45,9 +47,6 @@ export default function AdminPanel({ initialAuthenticated = false, username = ""
   const [showForm, setShowForm] = useState(false);
 
   const loadProducts = useCallback(async () => {
-    setLoading(true);
-    setError("");
-
     try {
       const response = await fetch("/api/products", { cache: "no-store" });
       const data = await response.json();
@@ -57,18 +56,35 @@ export default function AdminPanel({ initialAuthenticated = false, username = ""
       }
 
       setProducts(data);
+      setLoading(false);
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "Không thể tải sản phẩm.");
-    } finally {
       setLoading(false);
     }
   }, []);
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      void loadProducts();
+  const loadCategories = useCallback(async () => {
+    try {
+      const response = await fetch("/api/categories", { cache: "no-store" });
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error ?? "Không thể tải danh mục.");
+      }
+
+      setCategories(data);
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : "Không thể tải danh mục.");
     }
-  }, [isAuthenticated, loadProducts]);
+  }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    void (async () => {
+      await loadProducts();
+      await loadCategories();
+    })();
+  }, [isAuthenticated, loadProducts, loadCategories]);
 
   async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -95,13 +111,14 @@ export default function AdminPanel({ initialAuthenticated = false, username = ""
     await fetch("/api/auth/logout", { method: "POST" });
     setIsAuthenticated(false);
     setProducts([]);
+    setCategories([]);
     setShowForm(false);
     setEditingId(null);
   }
 
   function openCreateForm() {
     setEditingId(null);
-    setForm(emptyForm);
+    setForm({ ...emptyForm, category: categories[0]?.name ?? "" });
     setShowForm(true);
     setMessage("");
     setError("");
@@ -439,9 +456,15 @@ export default function AdminPanel({ initialAuthenticated = false, username = ""
                   onChange={(event) => updateField("category", event.target.value)}
                   className="mt-2 w-full rounded-2xl border border-[#17231d]/12 bg-[#f8faf5] px-4 py-3 outline-none focus:ring-2 focus:ring-[#2f6f4e]/30 dark:border-white/10 dark:bg-[#101713]"
                 >
-                  {CATEGORIES.map((category) => (
-                    <option key={category} value={category}>
-                      {category}
+                  {form.category && !categories.some((category) => category.name === form.category) ? (
+                    <option value={form.category}>{form.category}</option>
+                  ) : null}
+                  {categories.length === 0 ? (
+                    <option value="">Chưa có danh mục — thêm ở khối bên dưới</option>
+                  ) : null}
+                  {categories.map((category) => (
+                    <option key={category.id} value={category.name}>
+                      {category.name}
                     </option>
                   ))}
                 </select>
@@ -709,6 +732,14 @@ export default function AdminPanel({ initialAuthenticated = false, username = ""
           </div>
         )}
       </div>
+
+      <CategoryManager
+        categories={categories}
+        products={products}
+        onChanged={async () => {
+          await Promise.all([loadCategories(), loadProducts()]);
+        }}
+      />
     </div>
   );
 }
