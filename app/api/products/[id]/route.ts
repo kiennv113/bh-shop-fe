@@ -25,7 +25,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 }
 
 export async function PUT(request: NextRequest, context: RouteContext) {
-  const authError = verifyAdmin(request);
+  const authError = await verifyAdmin(request);
   if (authError) return authError;
 
   try {
@@ -53,7 +53,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
 }
 
 export async function DELETE(request: NextRequest, context: RouteContext) {
-  const authError = verifyAdmin(request);
+  const authError = await verifyAdmin(request);
   if (authError) return authError;
 
   try {

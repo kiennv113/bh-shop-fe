@@ -1,5 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 
+import { hashPassword } from "../lib/auth/password";
+
 const prisma = new PrismaClient();
 
 const seedProducts = [
@@ -85,7 +87,33 @@ const seedProducts = [
   },
 ];
 
+async function seedAdminAccount() {
+  const count = await prisma.account.count();
+
+  if (count > 0) {
+    console.log(`Database already has ${count} accounts. Skipping account seed.`);
+    return;
+  }
+
+  const password = process.env.ADMIN_PASSWORD;
+
+  if (!password) {
+    throw new Error("ADMIN_PASSWORD chưa được cấu hình — cần để tạo tài khoản admin ban đầu.");
+  }
+
+  await prisma.account.create({
+    data: {
+      username: "admin",
+      passwordHash: await hashPassword(password),
+    },
+  });
+
+  console.log('Seeded admin account (username: "admin", password from ADMIN_PASSWORD).');
+}
+
 async function main() {
+  await seedAdminAccount();
+
   const count = await prisma.product.count();
 
   if (count > 0) {

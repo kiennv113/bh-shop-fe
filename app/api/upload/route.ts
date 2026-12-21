@@ -11,7 +11,7 @@ const ALLOWED_TYPES = new Map([
 ]);
 
 export async function POST(request: NextRequest) {
-  const authError = verifyAdmin(request);
+  const authError = await verifyAdmin(request);
   if (authError) return authError;
 
   try {

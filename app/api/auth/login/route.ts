@@ -1,21 +1,33 @@
 import { NextRequest, NextResponse } from "next/server";
 
-export async function POST(request: NextRequest) {
-  const password = process.env.ADMIN_PASSWORD;
+import { prisma } from "@/lib/db";
+import { verifyPassword } from "@/lib/auth/password";
+import { createSession, SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth/session";
 
-  if (!password) {
+export async function POST(request: NextRequest) {
+  const body = (await request.json()) as { username?: string; password?: string };
+  const username = body.username?.trim().toLowerCase();
+  const password = body.password;
+
+  if (!username || !password) {
     return NextResponse.json(
-      { error: "Chưa cấu hình ADMIN_PASSWORD trên server." },
-      { status: 500 },
+      { error: "Vui lòng nhập tên đăng nhập và mật khẩu." },
+      { status: 400 },
     );
   }
 
-  const body = (await request.json()) as { password?: string };
-  const provided = body.password?.trim();
+  const account = await prisma.account.findUnique({ where: { username } });
 
-  if (provided !== password) {
-    return NextResponse.json({ error: "Mật khẩu admin không đúng." }, { status: 401 });
+  if (!account || !(await verifyPassword(password, account.passwordHash))) {
+    return NextResponse.json(
+      { error: "Tên đăng nhập hoặc mật khẩu không đúng." },
+      { status: 401 },
+    );
   }
 
-  return NextResponse.json({ success: true });
+  const token = await createSession(account.id);
+  const response = NextResponse.json({ success: true, username: account.username });
+  response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions);
+
+  return response;
 }

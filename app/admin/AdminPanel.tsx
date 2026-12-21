@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { slugify, type Product, type ProductInput } from "@/lib/types/product";
 
@@ -23,12 +23,15 @@ const emptyForm: ProductInput = {
 };
 
 type AdminPanelProps = {
-  initialPassword?: string;
+  initialAuthenticated?: boolean;
+  username?: string;
 };
 
-export default function AdminPanel({ initialPassword = "" }: AdminPanelProps) {
-  const [password, setPassword] = useState(initialPassword);
-  const [isAuthenticated, setIsAuthenticated] = useState(Boolean(initialPassword));
+const jsonHeaders = { "Content-Type": "application/json" };
+
+export default function AdminPanel({ initialAuthenticated = false, username = "" }: AdminPanelProps) {
+  const [isAuthenticated, setIsAuthenticated] = useState(initialAuthenticated);
+  const [loginUsername, setLoginUsername] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [loginError, setLoginError] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
@@ -40,14 +43,6 @@ export default function AdminPanel({ initialPassword = "" }: AdminPanelProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<ProductInput>(emptyForm);
   const [showForm, setShowForm] = useState(false);
-
-  const authHeaders = useMemo(
-    () => ({
-      "Content-Type": "application/json",
-      "x-admin-password": password,
-    }),
-    [password],
-  );
 
   const loadProducts = useCallback(async () => {
     setLoading(true);
@@ -81,20 +76,27 @@ export default function AdminPanel({ initialPassword = "" }: AdminPanelProps) {
 
     const response = await fetch("/api/auth/login", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ password: loginPassword }),
+      headers: jsonHeaders,
+      body: JSON.stringify({ username: loginUsername, password: loginPassword }),
     });
 
-    if (response.status === 401) {
-      setLoginError("Mật khẩu không đúng.");
+    if (!response.ok) {
+      const data = await response.json().catch(() => null);
+      setLoginError(data?.error ?? "Không thể đăng nhập.");
       return;
     }
 
-    setPassword(loginPassword);
     setIsAuthenticated(true);
+    setLoginUsername("");
     setLoginPassword("");
+  }
+
+  async function handleLogout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    setIsAuthenticated(false);
+    setProducts([]);
+    setShowForm(false);
+    setEditingId(null);
   }
 
   function openCreateForm() {
@@ -194,7 +196,6 @@ export default function AdminPanel({ initialPassword = "" }: AdminPanelProps) {
 
         const response = await fetch("/api/upload", {
           method: "POST",
-          headers: { "x-admin-password": password },
           body: formData,
         });
 
@@ -249,7 +250,7 @@ export default function AdminPanel({ initialPassword = "" }: AdminPanelProps) {
     try {
       const response = await fetch(editingId ? `/api/products/${editingId}` : "/api/products", {
         method: editingId ? "PUT" : "POST",
-        headers: authHeaders,
+        headers: jsonHeaders,
         body: JSON.stringify(payload),
       });
 
@@ -281,7 +282,6 @@ export default function AdminPanel({ initialPassword = "" }: AdminPanelProps) {
     try {
       const response = await fetch(`/api/products/${product.id}`, {
         method: "DELETE",
-        headers: authHeaders,
       });
 
       const data = await response.json();
@@ -311,9 +311,20 @@ export default function AdminPanel({ initialPassword = "" }: AdminPanelProps) {
           </p>
           <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em]">Quản lý sản phẩm</h1>
           <p className="mt-3 text-sm leading-6 text-[#526158] dark:text-[#bdc9bf]">
-            Nhập mật khẩu admin để thêm, sửa và xóa mặt hàng nội thất gỗ.
+            Đăng nhập để thêm, sửa và xóa mặt hàng nội thất gỗ.
           </p>
           <form className="mt-6 space-y-4" onSubmit={handleLogin}>
+            <label className="block text-sm font-medium">
+              Tên đăng nhập
+              <input
+                value={loginUsername}
+                onChange={(event) => setLoginUsername(event.target.value)}
+                className="mt-2 w-full rounded-2xl border border-[#17231d]/12 bg-[#f8faf5] px-4 py-3 outline-none ring-[#2f6f4e]/30 focus:ring-2 dark:border-white/10 dark:bg-[#101713]"
+                placeholder="Nhập tên đăng nhập"
+                autoComplete="username"
+                required
+              />
+            </label>
             <label className="block text-sm font-medium">
               Mật khẩu
               <input
@@ -321,7 +332,8 @@ export default function AdminPanel({ initialPassword = "" }: AdminPanelProps) {
                 value={loginPassword}
                 onChange={(event) => setLoginPassword(event.target.value)}
                 className="mt-2 w-full rounded-2xl border border-[#17231d]/12 bg-[#f8faf5] px-4 py-3 outline-none ring-[#2f6f4e]/30 focus:ring-2 dark:border-white/10 dark:bg-[#101713]"
-                placeholder="Nhập mật khẩu admin"
+                placeholder="Nhập mật khẩu"
+                autoComplete="current-password"
                 required
               />
             </label>
@@ -347,7 +359,7 @@ export default function AdminPanel({ initialPassword = "" }: AdminPanelProps) {
           </p>
           <h1 className="mt-2 text-4xl font-semibold tracking-[-0.04em]">Quản lý mặt hàng gỗ</h1>
           <p className="mt-2 text-sm text-[#526158] dark:text-[#bdc9bf]">
-            Dữ liệu được lưu trong SQLite và hiển thị động trên trang chủ.
+            {username ? `Đang đăng nhập: ${username}. ` : ""}Dữ liệu được lưu trong cơ sở dữ liệu và hiển thị động trên trang chủ.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -363,6 +375,13 @@ export default function AdminPanel({ initialPassword = "" }: AdminPanelProps) {
             className="rounded-full bg-[#2f6f4e] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#265b40]"
           >
             Thêm sản phẩm
+          </button>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="rounded-full border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 dark:border-red-900/50 dark:text-red-300 dark:hover:bg-red-950/40"
+          >
+            Đăng xuất
           </button>
         </div>
       </div>

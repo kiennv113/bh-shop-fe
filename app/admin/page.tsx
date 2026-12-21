@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
+
+import { getSessionAccount, SESSION_COOKIE } from "@/lib/auth/session";
 
 import AdminPanel from "./AdminPanel";
 
@@ -7,7 +10,10 @@ export const metadata = {
   description: "Quản lý sản phẩm nội thất gỗ",
 };
 
-export default function AdminPage() {
+export default async function AdminPage() {
+  const cookieStore = await cookies();
+  const account = await getSessionAccount(cookieStore.get(SESSION_COOKIE)?.value);
+
   return (
     <main className="min-h-[100dvh] bg-[#f4f7f2] text-[#17231d] dark:bg-[#101713] dark:text-[#edf4ed]">
       <header className="border-b border-[#17231d]/10 bg-[#f4f7f2]/90 dark:border-white/10 dark:bg-[#101713]/88">
@@ -23,7 +29,7 @@ export default function AdminPage() {
           </Link>
         </nav>
       </header>
-      <AdminPanel />
+      <AdminPanel initialAuthenticated={Boolean(account)} username={account?.username ?? ""} />
     </main>
   );
 }

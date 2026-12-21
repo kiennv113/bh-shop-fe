@@ -1,19 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 
-export function verifyAdmin(request: NextRequest) {
-  const password = process.env.ADMIN_PASSWORD;
+import { getSessionAccount, SESSION_COOKIE } from "./session";
 
-  if (!password) {
+export async function verifyAdmin(request: NextRequest) {
+  const account = await getSessionAccount(request.cookies.get(SESSION_COOKIE)?.value);
+
+  if (!account) {
     return NextResponse.json(
-      { error: "Chưa cấu hình ADMIN_PASSWORD trên server." },
-      { status: 500 },
+      { error: "Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại." },
+      { status: 401 },
     );
-  }
-
-  const provided = request.headers.get("x-admin-password");
-
-  if (provided !== password) {
-    return NextResponse.json({ error: "Mật khẩu admin không đúng." }, { status: 401 });
   }
 
   return null;
