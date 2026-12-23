@@ -225,8 +225,8 @@ export default function CategoryExplorer({
           {visibleProducts.length > 0 ? (
             <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {visibleProducts.map((product) => (
-                <article key={product.id} className="overflow-hidden rounded-[28px] bg-[#f8faf5] shadow-[0_18px_48px_rgba(23,35,29,0.08)] transition hover:-translate-y-1 hover:shadow-[0_22px_58px_rgba(23,35,29,0.12)] dark:bg-[#1b251f]">
-                  <Link href={`/products/${product.slug}`} className="block" aria-label={`Xem chi tiết ${product.name}`}>
+                <article key={product.id} className="flex flex-col overflow-hidden rounded-[28px] bg-[#f8faf5] shadow-[0_18px_48px_rgba(23,35,29,0.08)] transition hover:-translate-y-1 hover:shadow-[0_22px_58px_rgba(23,35,29,0.12)] dark:bg-[#1b251f]">
+                  <Link href={`/products/${product.slug}`} className="flex flex-1 flex-col" aria-label={`Xem chi tiết ${product.name}`}>
                     <Image
                       src={product.image}
                       alt={`${product.name} trong không gian nội thất gia đình`}
@@ -234,11 +234,11 @@ export default function CategoryExplorer({
                       height={700}
                       className="aspect-[1.1] w-full object-cover"
                     />
-                    <div className="p-5">
-                      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#2f6f4e] dark:text-[#83c89f]">{product.category}</p>
-                      <h3 className="mt-2 text-xl font-semibold tracking-[-0.025em]">{product.name}</h3>
-                      <p className="mt-2 text-sm leading-6 text-[#526158] dark:text-[#bdc9bf]">{product.note}</p>
-                      <div className="mt-5 flex items-center justify-between gap-3">
+                    <div className="flex flex-1 flex-col p-5">
+                      <p className="truncate text-xs font-semibold uppercase tracking-[0.14em] text-[#2f6f4e] dark:text-[#83c89f]">{product.category}</p>
+                      <h3 className="mt-2 line-clamp-2 min-h-14 text-xl font-semibold tracking-[-0.025em]">{product.name}</h3>
+                      <p className="mt-2 line-clamp-2 min-h-12 text-sm leading-6 text-[#526158] dark:text-[#bdc9bf]">{product.note}</p>
+                      <div className="mt-auto flex items-center justify-between gap-3 pt-5">
                         <p className="text-lg font-semibold text-[#2f6f4e] dark:text-[#83c89f]">{product.price}</p>
                         <span className="rounded-full border border-[#2f6f4e]/30 px-4 py-2 text-sm font-semibold text-[#2f6f4e] dark:border-[#83c89f]/40 dark:text-[#83c89f]">
                           Chi tiết

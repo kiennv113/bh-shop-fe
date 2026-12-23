@@ -7,8 +7,6 @@ import { useCallback, useEffect, useState } from "react";
 import { slugify, type Product, type ProductInput } from "@/lib/types/product";
 import type { Category } from "@/lib/types/category";
 
-import CategoryManager from "./CategoryManager";
-
 const emptyForm: ProductInput = {
   name: "",
   slug: "",
@@ -23,18 +21,9 @@ const emptyForm: ProductInput = {
   care: "",
 };
 
-type AdminPanelProps = {
-  initialAuthenticated?: boolean;
-  username?: string;
-};
-
 const jsonHeaders = { "Content-Type": "application/json" };
 
-export default function AdminPanel({ initialAuthenticated = false, username = "" }: AdminPanelProps) {
-  const [isAuthenticated, setIsAuthenticated] = useState(initialAuthenticated);
-  const [loginUsername, setLoginUsername] = useState("");
-  const [loginPassword, setLoginPassword] = useState("");
-  const [loginError, setLoginError] = useState("");
+export default function ProductManager() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -79,42 +68,11 @@ export default function AdminPanel({ initialAuthenticated = false, username = ""
   }, []);
 
   useEffect(() => {
-    if (!isAuthenticated) return;
     void (async () => {
       await loadProducts();
       await loadCategories();
     })();
-  }, [isAuthenticated, loadProducts, loadCategories]);
-
-  async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setLoginError("");
-
-    const response = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: jsonHeaders,
-      body: JSON.stringify({ username: loginUsername, password: loginPassword }),
-    });
-
-    if (!response.ok) {
-      const data = await response.json().catch(() => null);
-      setLoginError(data?.error ?? "Không thể đăng nhập.");
-      return;
-    }
-
-    setIsAuthenticated(true);
-    setLoginUsername("");
-    setLoginPassword("");
-  }
-
-  async function handleLogout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    setIsAuthenticated(false);
-    setProducts([]);
-    setCategories([]);
-    setShowForm(false);
-    setEditingId(null);
-  }
+  }, [loadProducts, loadCategories]);
 
   function openCreateForm() {
     setEditingId(null);
@@ -319,56 +277,8 @@ export default function AdminPanel({ initialAuthenticated = false, username = ""
     }
   }
 
-  if (!isAuthenticated) {
-    return (
-      <div className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4">
-        <div className="rounded-[28px] border border-[#17231d]/10 bg-white p-8 shadow-[0_18px_48px_rgba(23,35,29,0.08)] dark:border-white/10 dark:bg-[#1b251f]">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#2f6f4e] dark:text-[#83c89f]">
-            Admin
-          </p>
-          <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em]">Quản lý sản phẩm</h1>
-          <p className="mt-3 text-sm leading-6 text-[#526158] dark:text-[#bdc9bf]">
-            Đăng nhập để thêm, sửa và xóa mặt hàng nội thất gỗ.
-          </p>
-          <form className="mt-6 space-y-4" onSubmit={handleLogin}>
-            <label className="block text-sm font-medium">
-              Tên đăng nhập
-              <input
-                value={loginUsername}
-                onChange={(event) => setLoginUsername(event.target.value)}
-                className="mt-2 w-full rounded-2xl border border-[#17231d]/12 bg-[#f8faf5] px-4 py-3 outline-none ring-[#2f6f4e]/30 focus:ring-2 dark:border-white/10 dark:bg-[#101713]"
-                placeholder="Nhập tên đăng nhập"
-                autoComplete="username"
-                required
-              />
-            </label>
-            <label className="block text-sm font-medium">
-              Mật khẩu
-              <input
-                type="password"
-                value={loginPassword}
-                onChange={(event) => setLoginPassword(event.target.value)}
-                className="mt-2 w-full rounded-2xl border border-[#17231d]/12 bg-[#f8faf5] px-4 py-3 outline-none ring-[#2f6f4e]/30 focus:ring-2 dark:border-white/10 dark:bg-[#101713]"
-                placeholder="Nhập mật khẩu"
-                autoComplete="current-password"
-                required
-              />
-            </label>
-            {loginError ? <p className="text-sm text-red-600">{loginError}</p> : null}
-            <button
-              type="submit"
-              className="w-full rounded-full bg-[#2f6f4e] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#265b40]"
-            >
-              Đăng nhập
-            </button>
-          </form>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#2f6f4e] dark:text-[#83c89f]">
@@ -376,7 +286,7 @@ export default function AdminPanel({ initialAuthenticated = false, username = ""
           </p>
           <h1 className="mt-2 text-4xl font-semibold tracking-[-0.04em]">Quản lý mặt hàng gỗ</h1>
           <p className="mt-2 text-sm text-[#526158] dark:text-[#bdc9bf]">
-            {username ? `Đang đăng nhập: ${username}. ` : ""}Dữ liệu được lưu trong cơ sở dữ liệu và hiển thị động trên trang chủ.
+            Dữ liệu được lưu trong cơ sở dữ liệu và hiển thị động trên trang chủ.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -392,13 +302,6 @@ export default function AdminPanel({ initialAuthenticated = false, username = ""
             className="rounded-full bg-[#2f6f4e] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#265b40]"
           >
             Thêm sản phẩm
-          </button>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="rounded-full border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 dark:border-red-900/50 dark:text-red-300 dark:hover:bg-red-950/40"
-          >
-            Đăng xuất
           </button>
         </div>
       </div>
@@ -460,7 +363,7 @@ export default function AdminPanel({ initialAuthenticated = false, username = ""
                     <option value={form.category}>{form.category}</option>
                   ) : null}
                   {categories.length === 0 ? (
-                    <option value="">Chưa có danh mục — thêm ở khối bên dưới</option>
+                    <option value="">Chưa có danh mục — thêm ở trang Danh mục</option>
                   ) : null}
                   {categories.map((category) => (
                     <option key={category.id} value={category.name}>
@@ -732,14 +635,6 @@ export default function AdminPanel({ initialAuthenticated = false, username = ""
           </div>
         )}
       </div>
-
-      <CategoryManager
-        categories={categories}
-        products={products}
-        onChanged={async () => {
-          await Promise.all([loadCategories(), loadProducts()]);
-        }}
-      />
     </div>
   );
 }

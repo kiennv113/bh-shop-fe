@@ -1,16 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import type { Category, CategoryInput } from "@/lib/types/category";
 import { slugify, type Product } from "@/lib/types/product";
-
-type CategoryManagerProps = {
-  categories: Category[];
-  products: Product[];
-  onChanged: () => Promise<void>;
-};
 
 const emptyForm: CategoryInput = {
   name: "",
@@ -25,7 +19,10 @@ const jsonHeaders = { "Content-Type": "application/json" };
 const inputClass =
   "mt-2 w-full rounded-2xl border border-[#17231d]/12 bg-[#f8faf5] px-4 py-3 outline-none focus:ring-2 focus:ring-[#2f6f4e]/30 dark:border-white/10 dark:bg-[#101713]";
 
-export default function CategoryManager({ categories, products, onChanged }: CategoryManagerProps) {
+export default function CategoryManager() {
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
   const [form, setForm] = useState<CategoryInput>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -38,6 +35,36 @@ export default function CategoryManager({ categories, products, onChanged }: Cat
   for (const product of products) {
     counts.set(product.category, (counts.get(product.category) ?? 0) + 1);
   }
+
+  const loadData = useCallback(async () => {
+    try {
+      const [categoryResponse, productResponse] = await Promise.all([
+        fetch("/api/categories", { cache: "no-store" }),
+        fetch("/api/products", { cache: "no-store" }),
+      ]);
+      const [categoryData, productData] = await Promise.all([categoryResponse.json(), productResponse.json()]);
+
+      if (!categoryResponse.ok) {
+        throw new Error(categoryData.error ?? "Không thể tải danh mục.");
+      }
+      if (!productResponse.ok) {
+        throw new Error(productData.error ?? "Không thể tải sản phẩm.");
+      }
+
+      setCategories(categoryData);
+      setProducts(productData);
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : "Không thể tải danh mục.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void (async () => {
+      await loadData();
+    })();
+  }, [loadData]);
 
   function updateField<K extends keyof CategoryInput>(key: K, value: CategoryInput[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -133,7 +160,7 @@ export default function CategoryManager({ categories, products, onChanged }: Cat
           : `Đã thêm danh mục "${data.name}".`,
       );
       closeForm();
-      await onChanged();
+      await loadData();
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Không thể lưu danh mục.");
     } finally {
@@ -158,20 +185,20 @@ export default function CategoryManager({ categories, products, onChanged }: Cat
 
       setMessage(`Đã xóa danh mục "${category.name}".`);
       if (editingId === category.id) closeForm();
-      await onChanged();
+      await loadData();
     } catch (deleteError) {
       setError(deleteError instanceof Error ? deleteError.message : "Không thể xóa danh mục.");
     }
   }
 
   return (
-    <section className="mt-14">
+    <section>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#2f6f4e] dark:text-[#83c89f]">
             Danh mục
           </p>
-          <h2 className="mt-2 text-3xl font-semibold tracking-[-0.04em]">Quản lý danh mục sản phẩm</h2>
+          <h1 className="mt-2 text-4xl font-semibold tracking-[-0.04em]">Quản lý danh mục sản phẩm</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-[#526158] dark:text-[#bdc9bf]">
             Tên và ảnh minh họa hiển thị ở khối &quot;Mua theo nhu cầu trong nhà&quot; trên trang chủ. Đổi tên danh mục sẽ
             đổi tên nhóm của các sản phẩm thuộc danh mục đó.
@@ -297,7 +324,9 @@ export default function CategoryManager({ categories, products, onChanged }: Cat
       ) : null}
 
       <div className="mt-8 overflow-hidden rounded-[28px] border border-[#17231d]/10 bg-white shadow-[0_18px_48px_rgba(23,35,29,0.07)] dark:border-white/10 dark:bg-[#1b251f]">
-        {categories.length === 0 ? (
+        {loading ? (
+          <p className="p-6 text-sm text-[#526158] dark:text-[#bdc9bf]">Đang tải danh sách...</p>
+        ) : categories.length === 0 ? (
           <p className="p-6 text-sm text-[#526158] dark:text-[#bdc9bf]">
             Chưa có danh mục. Nhấn &quot;Thêm danh mục&quot; để tạo nhóm sản phẩm đầu tiên.
           </p>
