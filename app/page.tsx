@@ -73,9 +73,9 @@ function FooterIcon({ name }: { name: keyof typeof footerIcons }) {
 
 const contactRows: { icon: keyof typeof footerIcons; label: string; value: string }[] = [
   { icon: "card", label: "Mã số thuế", value: "Đang cập nhật" },
-  { icon: "pin", label: "Địa chỉ", value: "Đang cập nhật" },
-  { icon: "pin", label: "Showroom", value: "Đang cập nhật" },
-  { icon: "phone", label: "Hotline / Zalo", value: "Đang cập nhật" },
+  { icon: "pin", label: "Địa chỉ", value: "TDP Hồng Hồ, xã Xuân Lãng, tỉnh Phú Thọ" },
+  { icon: "pin", label: "Showroom", value: "TDP Hồng Hồ, xã Xuân Lãng, tỉnh Phú Thọ" },
+  { icon: "phone", label: "Hotline / Zalo", value: "0976.992.806" },
   { icon: "mail", label: "Email", value: "Đang cập nhật" },
   { icon: "facebook", label: "Facebook", value: "Đang cập nhật" },
 ];
@@ -154,13 +154,13 @@ export default async function Home() {
       <section id="top" className="mx-auto grid min-h-[calc(100dvh-4rem)] max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.02fr_0.98fr] lg:px-8 lg:py-16">
         <div className="max-w-2xl">
           <p className="mb-5 text-sm font-semibold uppercase tracking-[0.18em] text-[#2f6f4e] dark:text-[#83c89f]">
-            Nội thất cho nhà dễ sống
+            Nội thất cho ngôi nhà của bạn
           </p>
           <h1 className="text-5xl font-semibold leading-[0.98] tracking-[-0.055em] text-balance sm:text-6xl lg:text-7xl">
-            Chọn giường, tủ, bàn ghế thật vừa nhà.
+            Chọn giường, tủ, bàn ghế thật thẩm mĩ, đẹp và bền bỉ với thời gian.
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-8 text-[#526158] dark:text-[#bdc9bf]">
-            Nội thất Bích Hường giúp bạn mua nội thất đẹp, bền và dễ phối với căn hộ Việt.
+            Nội thất Bích Hường giúp bạn mua nội thất sang trọng, hiện đại cao cấp.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <a
@@ -241,10 +241,10 @@ export default async function Home() {
             </p>
             <a
               id="lien-he"
-              href="tel:0901234567"
+              href="tel:0976992806"
               className="mt-8 inline-flex h-12 items-center justify-center rounded-full bg-[#83c89f] px-6 text-sm font-semibold text-[#101713] transition hover:bg-[#9edbb6] active:translate-y-px"
             >
-              Gọi 0976992806
+              Gọi 0976.992.806
             </a>
           </div>
           <div className="relative min-h-80">
