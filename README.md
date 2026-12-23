@@ -10,6 +10,7 @@ Website giới thiệu và quản lý sản phẩm cho cửa hàng **Nội thấ
 
 - Trang chủ `/`: ảnh giới thiệu, danh mục, lọc sản phẩm theo danh mục, dịch vụ, thông tin liên hệ và bản đồ.
 - Trang chi tiết `/products/[slug]`: thư viện ảnh, giá, mô tả, kích thước, chất liệu, cách chăm sóc và các mẫu khác.
+- Trang chính sách `/chinh-sach/[slug]`: bảo hành, bảo mật, đổi trả hàng, giao hàng; mở từ chân trang.
 - Giao diện tiếng Việt, hỗ trợ điện thoại và chế độ tối theo hệ thống.
 
 **Quản trị** (`/admin`)
@@ -17,6 +18,7 @@ Website giới thiệu và quản lý sản phẩm cho cửa hàng **Nội thấ
 - Đăng nhập bằng tài khoản quản trị.
 - Thêm, sửa, xóa sản phẩm; mỗi sản phẩm có nhiều ảnh, ảnh đầu tiên là ảnh bìa.
 - Thêm, sửa, xóa danh mục. Đổi tên danh mục sẽ đổi theo cho các sản phẩm bên trong; danh mục còn sản phẩm thì không xóa được.
+- Soạn nội dung 4 trang chính sách bằng trình soạn thảo (tiêu đề, in đậm/nghiêng, danh sách, căn lề, liên kết).
 - Tải ảnh lên Vercel Blob (JPG, PNG, WEBP, GIF, tối đa 5MB).
 
 ## Công nghệ
@@ -111,6 +113,7 @@ public/images/          Ảnh tĩnh
 
 - `Product`: tên, slug, giá, ghi chú, ảnh, danh mục, mô tả, điểm nổi bật, kích thước, chất liệu, cách chăm sóc.
 - `Category`: tên, slug, ảnh, mô tả ngắn, mô tả dài, thứ tự.
+- `Policy`: nội dung HTML của từng trang chính sách.
 - `Account`, `Session`: đăng nhập quản trị.
 
 Lưu ý khi phát triển:
@@ -130,6 +133,7 @@ Lưu ý khi phát triển:
 | `GET` | `/api/categories` | Không |
 | `POST` | `/api/categories` | Có |
 | `PUT`, `DELETE` | `/api/categories/[id]` | Có |
+| `PUT` | `/api/policies/[slug]` | Có |
 | `POST` | `/api/upload` | Có |
 
 ## Triển khai lên Vercel
@@ -142,7 +146,7 @@ Lưu ý khi phát triển:
 ## Hạn chế hiện tại
 
 - Một số thông tin còn để "Đang cập nhật": mã số thuế, email, Facebook, tài khoản ngân hàng, phương thức thanh toán.
-- Các liên kết chính sách và hỗ trợ ở chân trang chưa có nội dung.
+- Các liên kết hỗ trợ và giới thiệu ở chân trang chưa có nội dung.
 - Ảnh từ bên ngoài chỉ hiển thị được nếu thuộc Vercel Blob hoặc `picsum.photos`; muốn dùng nguồn khác phải thêm vào `next.config.ts`.
 - Vercel giới hạn dung lượng request khoảng 4.5MB, nên ảnh gần mức 5MB có thể tải lên thất bại.
 - Xóa sản phẩm không xóa ảnh tương ứng trên Vercel Blob.

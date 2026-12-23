@@ -13,6 +13,7 @@ type AdminShellProps = {
 const navItems = [
   { href: "/admin/products", label: "Mặt hàng gỗ" },
   { href: "/admin/categories", label: "Danh mục sản phẩm" },
+  { href: "/admin/policies", label: "Chính sách" },
 ];
 
 export default function AdminShell({ children, initialAuthenticated, initialUsername }: AdminShellProps) {
