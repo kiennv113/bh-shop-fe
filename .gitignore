@@ -49,3 +49,7 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# ssh keys
+/key
+/key.pub

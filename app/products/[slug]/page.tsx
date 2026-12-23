@@ -72,7 +72,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <a
-              href="tel:0901234567"
+              href="tel:0976992806"
               className="inline-flex h-12 items-center justify-center rounded-full bg-[#2f6f4e] px-6 text-sm font-semibold text-white shadow-[0_14px_34px_rgba(47,111,78,0.26)] transition hover:bg-[#265b40] active:translate-y-px"
             >
               Gọi tư vấn
