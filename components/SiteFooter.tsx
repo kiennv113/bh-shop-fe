@@ -59,19 +59,19 @@ function FooterIcon({ name }: { name: keyof typeof footerIcons }) {
 }
 
 const contactRows: { icon: keyof typeof footerIcons; label: string; value: string }[] = [
-  { icon: "card", label: "Mã số thuế", value: "Đang cập nhật" },
+  // { icon: "card", label: "Mã số thuế", value: "Đang cập nhật" },
   { icon: "pin", label: "Địa chỉ", value: "TDP Hồng Hồ, xã Xuân Lãng, tỉnh Phú Thọ" },
   { icon: "pin", label: "Showroom", value: "TDP Hồng Hồ, xã Xuân Lãng, tỉnh Phú Thọ" },
   { icon: "phone", label: "Hotline / Zalo", value: "0976.992.806" },
-  { icon: "mail", label: "Email", value: "Đang cập nhật" },
-  { icon: "facebook", label: "Facebook", value: "Đang cập nhật" },
+  // { icon: "mail", label: "Email", value: "Đang cập nhật" },
+  // { icon: "facebook", label: "Facebook", value: "Đang cập nhật" },
 ];
 
 const footerColumns: { title: string; links: { label: string; icon: keyof typeof footerIcons; href?: string }[] }[] = [
   {
     title: "Hỗ trợ khách hàng",
     links: [
-      { label: "Hướng dẫn mua hàng trực tuyến", icon: "chevron" },
+      { label: "Hướng dẫn mua hàng", icon: "chevron" },
       { label: "Hướng dẫn thanh toán", icon: "chevron" },
       { label: "Trở thành đối tác kinh doanh", icon: "chevron" },
     ],
@@ -110,30 +110,22 @@ export default function SiteFooter() {
   return (
     <footer className="bg-[#101713] text-[#bdc9bf]">
       <div className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
-        <div className="grid gap-5 lg:grid-cols-12">
-          <div className="rounded-[10px] border border-[#83c89f]/70 px-5 py-4 lg:col-span-7">
-            <h4 className="text-lg font-semibold uppercase tracking-wide text-[#83c89f]">Nội thất Bích Hường</h4>
-            <p className="mt-3 leading-7 text-white">
-              Chuyên sản xuất giường tủ, bàn ghế, đồ trang trí nội thất. Nhận làm trọn gói các công trình theo yêu cầu của khách hàng.
-            </p>
-            <ul className="mt-4 space-y-2.5 text-sm leading-6">
-              {contactRows.map((row) => (
-                <li key={row.label} className="flex gap-2.5">
-                  <span className="flex items-start gap-2 font-semibold text-[#83c89f]">
-                    <FooterIcon name={row.icon} />
-                    {row.label}:
-                  </span>
-                  <span className="text-white">{row.value}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="rounded-[10px] border border-[#83c89f]/70 px-5 py-4 lg:col-span-5">
-            <h4 className="text-lg font-semibold uppercase tracking-wide text-[#83c89f]">Tài khoản</h4>
-            <p className="mt-3 text-sm leading-7 text-[#83c89f]">
-              Ngân hàng: Đang cập nhật — Số tài khoản: Đang cập nhật — Chủ tài khoản: Đang cập nhật
-            </p>
-          </div>
+        <div className="rounded-[10px] border border-[#83c89f]/70 px-5 py-4">
+          <h4 className="text-lg font-semibold uppercase tracking-wide text-[#83c89f]">Nội thất Bích Hường</h4>
+          <p className="mt-3 leading-7 text-white">
+            Chuyên sản xuất giường tủ, bàn ghế, đồ trang trí nội thất. Nhận làm trọn gói các công trình theo yêu cầu của khách hàng.
+          </p>
+          <ul className="mt-4 space-y-2.5 text-sm leading-6">
+            {contactRows.map((row) => (
+              <li key={row.label} className="flex gap-2.5">
+                <span className="flex items-start gap-2 font-semibold text-[#83c89f]">
+                  <FooterIcon name={row.icon} />
+                  {row.label}:
+                </span>
+                <span className="text-white">{row.value}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
@@ -165,12 +157,8 @@ export default function SiteFooter() {
             <h4 className="text-lg font-semibold uppercase tracking-wide text-[#83c89f]">Nội thất Bích Hường</h4>
             <p className="mt-4 text-sm leading-7">
               • Chuyên sản xuất - Kinh doanh sản phẩm nội thất gỗ tự nhiên:
-              <br />• Nội thất phòng ngủ • Nội thất phòng khách • Nội thất phòng ăn • Sofa phòng khách • Thi công - Thiết kế công trình nội thất
+              <br />• Nội thất phòng ngủ • Nội thất phòng khách • Nội thất phòng ăn • Sập thờ • Thi công - Thiết kế công trình nội thất
             </p>
-          </div>
-          <div className="lg:col-span-7">
-            <h4 className="text-lg font-semibold text-white">Phương thức thanh toán</h4>
-            <p className="mt-4 text-sm leading-7">Đang cập nhật</p>
           </div>
         </div>
         <div className="mt-10 overflow-hidden rounded-[10px]">

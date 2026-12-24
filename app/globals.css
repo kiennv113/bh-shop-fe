@@ -8,7 +8,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-be-vietnam);
   --font-mono: var(--font-geist-mono);
 }
 
@@ -30,7 +30,23 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-be-vietnam), Arial, Helvetica, sans-serif;
+}
+
+:where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid #2f6f4e;
+  outline-offset: 3px;
+}
+
+/* Vùng nền tối cần viền focus sáng hơn. */
+:where(.on-dark, footer) :where(a, button):focus-visible {
+  outline-color: #83c89f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :where(a, button, [tabindex]):focus-visible {
+    outline-color: #83c89f;
+  }
 }
 
 ::selection {
